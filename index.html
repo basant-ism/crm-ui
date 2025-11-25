@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce CRM - Multi-Tenant Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <div class="login-logo">🛍️</div>
+            <h1 class="login-title">E-Commerce CRM</h1>
+            <p class="login-subtitle">Multi-Tenant Agent Portal</p>
+            
+            <div class="form-group">
+                <label class="form-label">Select Tenant</label>
+                <select id="tenantSelect" class="form-select">
+                    <option value="AJIO">AJIO</option>
+                    <option value="SHEIN">SHEIN</option>
+                    <option value="LUXE">LUXE</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="emailInput" class="form-input" placeholder="admin@ajio.com">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="passwordInput" class="form-input" placeholder="admin123">
+            </div>
+            
+            <button class="btn-primary" onclick="handleLogin()">Sign In</button>
+            
+            <div id="loginError" class="error-message" style="display: none;"></div>
+            
+            <p class="demo-note">Use: admin@ajio.com / admin123</p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <header class="header" id="header">
+            <div class="header-left">
+                <div class="header-logo">🛍️</div>
+                <div>
+                    <div class="header-title" id="tenantName">AJIO CRM</div>
+                    <div class="header-subtitle">Multi-Tenant Platform</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Agent</div>
+                    <div class="user-role" id="userRole">AGENT</div>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">
+                    <span>🚪</span>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <aside class="sidebar">
+                <div class="nav-item active" id="navDashboard" onclick="showPage('dashboard')">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" id="navCustomers" onclick="showPage('customers')">
+                    <span>👥</span>
+                    <span>Customers</span>
+                </div>
+                <div class="nav-item" id="navOrders" onclick="showPage('orders')">
+                    <span>📦</span>
+                    <span>Orders</span>
+                </div>
+            </aside>
+
+            <main class="content">
+                <!-- Dashboard Page -->
+                <div id="dashboardPage" class="page active">
+                    <h2 class="page-title">Dashboard Overview</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Total Customers</h3>
+                                <p id="statCustomers">0</p>
+                            </div>
+                            <div class="stat-icon bg-purple">👥</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Total Orders</h3>
+                                <p id="statOrders">0</p>
+                            </div>
+                            <div class="stat-icon bg-blue">📦</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Total Revenue</h3>
+                                <p id="statRevenue">₹0</p>
+                            </div>
+                            <div class="stat-icon bg-green">📈</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Avg Order Value</h3>
+                                <p id="statAvg">₹0</p>
+                            </div>
+                            <div class="stat-icon bg-amber">🛍️</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">Recent Activity</h3>
+                        <div id="recentActivity">
+                            <div class="loading">Loading recent orders...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customers Page -->
+                <div id="customersPage" class="page">
+                    <div class="page-header">
+                        <h2 class="page-title">Customers</h2>
+                        <button class="btn-add" onclick="showAddCustomerModal()">
+                            <span>➕</span>
+                            <span>Add Customer</span>
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" id="customerSearch" placeholder="Search customers by name, email, or phone..." onkeyup="filterCustomers()">
+                        </div>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Contact</th>
+                                        <th>Location</th>
+                                        <th>Orders</th>
+                                        <th>Total Spent</th>
+                                        <th>Status</th>
+                                        <th>Join Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersTable">
+                                    <tr>
+                                        <td colspan="7" class="loading">Loading customers...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Page -->
+                <div id="ordersPage" class="page">
+                    <div class="page-header">
+                        <h2 class="page-title">Orders</h2>
+                        <button class="btn-add" onclick="showAddOrderModal()">
+                            <span>➕</span>
+                            <span>Add Order</span>
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Order Number</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Items</th>
+                                        <th>Amount</th>
+                                        <th>Payment</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTable">
+                                    <tr>
+                                        <td colspan="8" class="loading">Loading orders...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div id="addCustomerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Customer</h2>
+                <span class="close" onclick="closeAddCustomerModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Name *</label>
+                    <input type="text" id="customerName" class="form-input" placeholder="Enter customer name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" id="customerEmail" class="form-input" placeholder="Enter email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="text" id="customerPhone" class="form-input" placeholder="Enter phone number">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <input type="text" id="customerAddress" class="form-input" placeholder="Enter address">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">City</label>
+                        <input type="text" id="customerCity" class="form-input" placeholder="City">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">State</label>
+                        <input type="text" id="customerState" class="form-input" placeholder="State">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Zip Code</label>
+                        <input type="text" id="customerZip" class="form-input" placeholder="Zip">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Country</label>
+                        <input type="text" id="customerCountry" class="form-input" placeholder="Country">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeAddCustomerModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveCustomer()">Save Customer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Order Modal -->
+    <div id="addOrderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Order</h2>
+                <span class="close" onclick="closeAddOrderModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Customer *</label>
+                    <select id="orderCustomer" class="form-select">
+                        <option value="">Select a customer</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Order Date *</label>
+                        <input type="date" id="orderDate" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Payment Method *</label>
+                        <select id="orderPayment" class="form-select">
+                            <option value="">Select payment method</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Net Banking">Net Banking</option>
+                            <option value="Cash on Delivery">Cash on Delivery</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Order Status *</label>
+                    <select id="orderStatus" class="form-select">
+                        <option value="">Select status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Processing">Processing</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Items (JSON Array) *</label>
+                    <textarea id="orderItems" class="form-input" rows="4" placeholder='[{"name": "Product Name", "quantity": 1, "price": 1000}]'></textarea>
+                    <small style="color: #666; font-size: 12px;">Enter items as JSON array with name, quantity, and price</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total Amount *</label>
+                    <input type="number" id="orderAmount" class="form-input" placeholder="Enter total amount" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Shipping Address</label>
+                    <textarea id="orderAddress" class="form-input" rows="2" placeholder="Enter shipping address"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeAddOrderModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveOrder()">Save Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
